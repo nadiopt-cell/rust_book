@@ -1300,3 +1300,41 @@ kbd {
   font-size: 0.8rem;
   font-weight: 700;
 }
+/* ── Сворачивание списка уроков ─────────────────────────────────── */
+
+button.nav-head {
+  width: 100%;
+  align-items: center;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+button.nav-head:hover {
+  color: var(--text);
+}
+
+.nav-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-chevron {
+  display: inline-block;
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+button.nav-head[aria-expanded="false"] .nav-chevron {
+  transform: rotate(-90deg);
+}
+
+.nav-body[hidden] {
+  display: none;
+}

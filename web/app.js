@@ -4,6 +4,7 @@ const STORAGE = {
   module: "rustgis.module",
   theme: "rustgis.theme",
   endpoint: "rustgis.endpoint",
+  navCollapsed: "rustgis.nav.collapsed",
 };
 
 const completedKey = (moduleId) => `rustgis.completed.${moduleId}`;
@@ -827,6 +828,24 @@ async function resetProgress() {
 
 /* ── Уведомления и события ───────────────────────────────────────── */
 
+function applyNavState() {
+  const collapsed = localStorage.getItem(STORAGE.navCollapsed) === "1";
+  const body = $("#navBody");
+  const toggle = $("#navToggle");
+  if (!body || !toggle) return;
+  body.hidden = collapsed;
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  toggle.title = collapsed ? "Развернуть список уроков" : "Свернуть список уроков";
+}
+
+function toggleNav() {
+  const body = $("#navBody");
+  if (!body) return;
+  const collapsed = !body.hidden;
+  localStorage.setItem(STORAGE.navCollapsed, collapsed ? "1" : "0");
+  applyNavState();
+}
+
 function toast(message, kind = "info") {
   const element = $("#toast");
   element.textContent = message;
@@ -846,6 +865,7 @@ function bindEvents() {
   $("#solutionModal").addEventListener("click", (event) => {
     if (event.target.dataset.close === "true") closeSolutionModal();
   });
+  $("#navToggle").addEventListener("click", toggleNav);
   $("#themeToggle").addEventListener("click", toggleTheme);
   $("#resetProgress").addEventListener("click", resetProgress);
   $("#nextLessonBtn").addEventListener("click", () => {
@@ -926,6 +946,7 @@ async function init() {
   applyTheme();
   $("#endpointSelect").value = state.endpoint;
   bindEvents();
+  applyNavState();
 
   try {
     state.manifest = await loadManifest();

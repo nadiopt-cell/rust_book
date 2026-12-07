@@ -34,12 +34,17 @@
       <aside class="pane pane-left">
         <div class="nav-wrap">
           <div id="moduleSwitch" class="module-switch" role="tablist" aria-label="Модули курса"></div>
-          <div class="nav-head">
+          <button id="navToggle" class="nav-head" type="button" aria-expanded="true" aria-controls="navBody">
             <span>Уроки модуля</span>
-            <span id="navCount" class="muted">0 из 5</span>
+            <span class="nav-head-right">
+              <span id="navCount" class="muted">0 из 5</span>
+              <span class="nav-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <div id="navBody" class="nav-body">
+            <nav id="lessonNav" class="lesson-nav" aria-label="Уроки модуля"></nav>
+            <button id="resetProgress" class="link-button" type="button">Сбросить прогресс модуля</button>
           </div>
-          <nav id="lessonNav" class="lesson-nav" aria-label="Уроки модуля"></nav>
-          <button id="resetProgress" class="link-button" type="button">Сбросить прогресс модуля</button>
         </div>
         <article id="theoryPane" class="theory-pane" aria-live="polite"></article>
       </aside>
