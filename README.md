@@ -16,6 +16,9 @@
 (двойной клик возвращает 45/55, стрелки двигают на 2 %, Home/End — в крайние
 положения). Выбор запоминается в `localStorage`.
 
+Кнопка **📖** в верхней панели открывает словарь терминов: 60 статей по
+Rust, Cargo и ГИС с поиском и ссылками на уроки, где термин встречается.
+
 ## Модули и уроки
 
 ### Модуль 0. Синтаксис Rust с нуля
@@ -47,7 +50,8 @@
 | `content_source/module_01.toml` | То же для Модуля 1. |
 | `web/` | Одностраничный учебник (HTML + CSS + ES-модули, без сборщика). |
 | `web/content/manifest.json` | Список модулей для переключателя. Генерируется. |
-| `scripts/build_content.py` | Собирает JSON модулей и манифест из TOML и Rust-крейтов. |
+| `content_source/glossary.toml` | Статьи словаря: термины, категории, ссылки на уроки. |
+| `scripts/build_content.py` | Собирает JSON модулей, манифест и словарь из TOML и Rust-крейтов. |
 | `scripts/dev_server.py` | Локальный сервер: статика + проверка кода через `rustc`. |
 | `scripts/playground_selftest.py` | Прогоняет эталонные решения через Rust Playground API. |
 
@@ -140,6 +144,14 @@ python scripts/playground_selftest.py      # все 10 уроков проход
 минимум два блока сравнения, номера уроков идут подряд, а имена тестов
 совпадают с подписями `test_labels` в интерфейсе.
 
+### Словарь терминов
+
+Статьи лежат в `content_source/glossary.toml`: `name`, `aliases` (для поиска),
+`category`, `definition` (Markdown) и необязательный `lesson` вида
+`module_01/lesson_03`. Сборка сама подставляет название урока и падает, если
+ссылка ведёт на несуществующий урок или категория не объявлена в
+`[glossary].categories`. После правок — `python scripts/build_content.py`.
+
 ## Добавление урока
 
 1. Создайте `src/lesson_06_....rs` с заглушками и
@@ -205,7 +217,8 @@ rust_book/
 │       └── solutions/
 ├── content_source/
 │   ├── module_00.toml
-│   └── module_01.toml
+│   ├── module_01.toml
+│   └── glossary.toml
 ├── scripts/
 │   ├── build_content.py
 │   ├── dev_server.py
@@ -217,7 +230,8 @@ rust_book/
     └── content/
         ├── manifest.json            # генерируется
         ├── module_00.json           # генерируется
-        └── module_01.json           # генерируется
+        ├── module_01.json           # генерируется
+        └── glossary.json            # генерируется
 ```
 
 ## Публикация на GitHub Pages

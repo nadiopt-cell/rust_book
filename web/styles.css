@@ -1385,3 +1385,127 @@ body.resizing * {
   cursor: col-resize !important;
   user-select: none !important;
 }
+/* ── Словарь терминов ───────────────────────────────────────────── */
+
+.glossary-card {
+  width: min(980px, 100%);
+  max-height: min(90vh, 980px);
+}
+
+.glossary-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.glossary-search {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+}
+
+.glossary-search:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.glossary-search::placeholder {
+  color: var(--muted);
+}
+
+.glossary-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 18px 26px;
+}
+
+.glossary-group h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 14px 0 6px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  background: var(--bg-pane);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.term {
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.term:last-child {
+  border-bottom: 0;
+}
+
+.term h4 {
+  margin: 0 0 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.term-aliases {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.term-body p {
+  margin: 0 0 5px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.term-body code {
+  font-size: 0.84em;
+}
+
+.term-link {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.term-link:hover {
+  text-decoration: underline;
+}
+
+.glossary-empty {
+  padding: 28px 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 620px) {
+  .glossary-tools {
+    flex-wrap: wrap;
+  }
+
+  .glossary-search {
+    flex: 1 1 100%;
+  }
+}

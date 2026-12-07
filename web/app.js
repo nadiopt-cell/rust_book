@@ -27,6 +27,8 @@ const state = {
   drafts: {},
   theme: localStorage.getItem(STORAGE.theme) || "dark",
   endpoint: localStorage.getItem(STORAGE.endpoint) || "playground",
+  glossary: null,
+  glossaryQuery: "",
   view: null,
   textarea: null,
   cmLibs: null,
@@ -791,6 +793,91 @@ function openSolutionModal() {
 function closeSolutionModal() {
   $("#solutionModal").hidden = true;
 }
+async function openGlossary() {
+  const modal = $("#glossaryModal");
+  if (!modal) return;
+
+  modal.hidden = false;
+  state.glossaryQuery = "";
+  $("#glossarySearch").value = "";
+  $("#glossarySearch").focus();
+
+  if (!state.glossary) {
+    const list = $("#glossaryList");
+    list.innerHTML = `<p class="glossary-empty muted">Загрузка словаря…</p>`;
+    try {
+      const response = await fetch("content/glossary.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      state.glossary = await response.json();
+    } catch (error) {
+      list.innerHTML = `<p class="glossary-empty muted">Не удалось загрузить словарь: ${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    $("#glossaryTitle").textContent = state.glossary.title || "Словарь терминов";
+    $("#glossarySub").textContent = state.glossary.subtitle || "";
+  }
+
+  renderGlossary();
+  $("#glossaryList").scrollTop = 0;
+}
+
+function closeGlossary() {
+  const modal = $("#glossaryModal");
+  if (modal) modal.hidden = true;
+}
+
+function renderGlossary() {
+  const data = state.glossary;
+  if (!data) return;
+
+  const query = state.glossaryQuery.trim().toLowerCase();
+  const terms = data.terms.filter((term) => {
+    if (!query) return true;
+    return [term.name, term.category, term.definition, ...(term.aliases || [])]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
+
+  $("#glossaryCount").textContent = query
+    ? `${terms.length} из ${data.terms.length}`
+    : `${data.terms.length} терминов`;
+
+  const grouped = new Map();
+  for (const term of terms) {
+    if (!grouped.has(term.category)) grouped.set(term.category, []);
+    grouped.get(term.category).push(term);
+  }
+
+  const html = [];
+  for (const category of data.categories) {
+    const items = grouped.get(category);
+    if (!items || !items.length) continue;
+
+    html.push(`<section class="glossary-group"><h3>${escapeHtml(category)}</h3>`);
+    for (const term of items) {
+      const aliases =
+        term.aliases && term.aliases.length
+          ? `<span class="term-aliases">${term.aliases.map(escapeHtml).join(" · ")}</span>`
+          : "";
+      const link = term.lesson
+        ? `<a class="term-link" href="#${term.lesson}">${escapeHtml(term.lesson_label)} →</a>`
+        : "";
+      html.push(`
+        <article class="term">
+          <h4>${escapeHtml(term.name)} ${aliases}</h4>
+          <div class="markdown term-body">${renderMarkdown(term.definition)}</div>
+          ${link}
+        </article>`);
+    }
+    html.push("</section>");
+  }
+
+  $("#glossaryList").innerHTML = html.length
+    ? html.join("")
+    : `<p class="glossary-empty muted">Ничего не нашлось. Попробуйте другое слово.</p>`;
+}
+
 
 async function toggleTheme() {
   saveCurrentDraft();
@@ -953,6 +1040,18 @@ function bindEvents() {
     if (event.target.dataset.close === "true") closeSolutionModal();
   });
   $("#navToggle").addEventListener("click", toggleNav);
+  $("#glossaryBtn").addEventListener("click", openGlossary);
+  $("#glossaryClose").addEventListener("click", closeGlossary);
+  $("#glossaryModal").addEventListener("click", (event) => {
+    if (event.target.dataset.closeGlossary === "true") closeGlossary();
+  });
+  $("#glossarySearch").addEventListener("input", (event) => {
+    state.glossaryQuery = event.target.value;
+    renderGlossary();
+  });
+  $("#glossaryList").addEventListener("click", (event) => {
+    if (event.target.closest(".term-link")) closeGlossary();
+  });
   $("#themeToggle").addEventListener("click", toggleTheme);
   $("#resetProgress").addEventListener("click", resetProgress);
   $("#nextLessonBtn").addEventListener("click", () => {
@@ -971,10 +1070,14 @@ function bindEvents() {
 
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      if (!$("#glossaryModal").hidden) return;
       event.preventDefault();
       runTests();
     }
-    if (event.key === "Escape" && !$("#solutionModal").hidden) closeSolutionModal();
+    if (event.key === "Escape") {
+      if (!$("#solutionModal").hidden) closeSolutionModal();
+      if (!$("#glossaryModal").hidden) closeGlossary();
+    }
   });
 
   window.addEventListener("beforeunload", saveCurrentDraft);

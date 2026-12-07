@@ -27,6 +27,8 @@ CRATES = ROOT / "crates"
 SOURCE_DIR = ROOT / "content_source"
 TARGET_DIR = ROOT / "web" / "content"
 MANIFEST = TARGET_DIR / "manifest.json"
+GLOSSARY_SOURCE = SOURCE_DIR / "glossary.toml"
+GLOSSARY_TARGET = TARGET_DIR / "glossary.json"
 TESTS_MARKER = "#[cfg(test)]"
 TEST_FN = re.compile(r"#\[test\]\s*fn\s+(\w+)")
 
@@ -139,7 +141,59 @@ def build_module(path: Path) -> dict:
     }
 
 
-def build_all() -> tuple[dict[str, dict], dict]:
+def build_glossary(modules: dict[str, dict]) -> dict:
+    if not GLOSSARY_SOURCE.is_file():
+        return {"title": "Словарь терминов", "subtitle": "", "categories": [], "terms": []}
+
+    data = tomllib.loads(read_text(GLOSSARY_SOURCE))
+    meta = data.get("glossary", {})
+    categories = meta.get("categories", [])
+
+    labels: dict[str, str] = {}
+    for module_id, payload in modules.items():
+        module = payload["module"]
+        for lesson in payload["lessons"]:
+            labels[f"{module_id}/{lesson['id']}"] = f"Модуль {module['number']} · {lesson['title']}"
+
+    terms = []
+    seen = set()
+    for term in data.get("term", []):
+        name = term["name"].strip()
+        if name.casefold() in seen:
+            raise ValueError(f"glossary: термин «{name}» повторяется")
+        seen.add(name.casefold())
+
+        category = term["category"]
+        if categories and category not in categories:
+            raise ValueError(f"glossary: неизвестная категория «{category}» у термина «{name}»")
+
+        lesson = term.get("lesson", "").strip()
+        if lesson and lesson not in labels:
+            raise ValueError(f"glossary: у термина «{name}» неизвестный урок {lesson}")
+
+        terms.append(
+            {
+                "name": name,
+                "aliases": [alias.strip() for alias in term.get("aliases", [])],
+                "category": category,
+                "definition": term["definition"].strip(),
+                "lesson": lesson,
+                "lesson_label": labels.get(lesson, ""),
+            }
+        )
+
+    order = {category: index for index, category in enumerate(categories)}
+    terms.sort(key=lambda item: (order.get(item["category"], 999), item["name"].casefold()))
+
+    return {
+        "title": meta.get("title", "Словарь терминов"),
+        "subtitle": meta.get("subtitle", ""),
+        "categories": categories,
+        "terms": terms,
+    }
+
+
+def build_all() -> tuple[dict[str, dict], dict, dict]:
     sources = sorted(SOURCE_DIR.glob("module_*.toml"))
     if not sources:
         raise FileNotFoundError(f"В {SOURCE_DIR} нет файлов module_*.toml")
@@ -170,28 +224,32 @@ def build_all() -> tuple[dict[str, dict], dict]:
     if len(set(numbers)) != len(numbers):
         raise ValueError(f"Номера модулей повторяются: {numbers}")
 
-    return modules, {"modules": manifest}
+    glossary = build_glossary(modules)
+    return modules, {"modules": manifest}, glossary
 
 
 def render(payload: dict) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
-def write_all(modules: dict[str, dict], manifest: dict) -> None:
+def write_all(modules: dict[str, dict], manifest: dict, glossary: dict) -> None:
     TARGET_DIR.mkdir(parents=True, exist_ok=True)
     for module_id, payload in modules.items():
         (TARGET_DIR / f"{module_id}.json").write_text(render(payload), encoding="utf-8", newline="\n")
     MANIFEST.write_text(render(manifest), encoding="utf-8", newline="\n")
+    GLOSSARY_TARGET.write_text(render(glossary), encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str]) -> int:
-    modules, manifest = build_all()
+    modules, manifest, glossary = build_all()
     check_only = "--check" in argv
 
     if check_only:
         stale = []
         if not MANIFEST.exists() or MANIFEST.read_text(encoding="utf-8") != render(manifest):
             stale.append(MANIFEST.name)
+        if not GLOSSARY_TARGET.exists() or GLOSSARY_TARGET.read_text(encoding="utf-8") != render(glossary):
+            stale.append(GLOSSARY_TARGET.name)
         for module_id, payload in modules.items():
             target = TARGET_DIR / f"{module_id}.json"
             if not target.exists() or target.read_text(encoding="utf-8") != render(payload):
@@ -200,14 +258,15 @@ def main(argv: list[str]) -> int:
             print("Устарели файлы: " + ", ".join(stale))
             print("Запустите python scripts/build_content.py")
             return 1
-        print(f"Контент актуален: модулей {len(modules)}, файлов {len(modules) + 1}.")
+        print(f"Контент актуален: модулей {len(modules)}, терминов {len(glossary['terms'])}.")
         return 0
 
-    write_all(modules, manifest)
+    write_all(modules, manifest, glossary)
     for module_id, payload in modules.items():
         tests = sum(len(lesson["task"]["test_labels"]) for lesson in payload["lessons"])
         print(f"{module_id}: уроков {len(payload['lessons'])}, тестов {tests}")
-    print(f"Записано: {TARGET_DIR.relative_to(ROOT)} (модули + manifest.json)")
+    print(f"Словарь: терминов {len(glossary['terms'])}")
+    print(f"Записано: {TARGET_DIR.relative_to(ROOT)} (модули + manifest.json + glossary.json)")
     return 0
 
 

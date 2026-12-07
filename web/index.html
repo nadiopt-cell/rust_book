@@ -26,6 +26,9 @@
           </div>
           <span id="progressLabel" class="progress-label">0 / 5</span>
         </div>
+        <button id="glossaryBtn" class="icon-button" type="button" aria-label="Словарь терминов" title="Словарь терминов">
+          <span aria-hidden="true">📖</span>
+        </button>
         <button id="themeToggle" class="icon-button" type="button" aria-label="Сменить тему" title="Светлая или тёмная тема">
           <span id="themeIcon" aria-hidden="true">☀️</span>
         </button>
@@ -111,6 +114,25 @@
         <pre id="solutionCode" class="solution-code"></pre>
         <div id="solutionNote" class="markdown"></div>
       </div>
+    </div>
+  </div>
+
+  <div id="glossaryModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-glossary="true"></div>
+    <div class="modal-card glossary-card" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="glossaryTitle">Словарь терминов</h2>
+          <p id="glossarySub" class="modal-sub muted"></p>
+        </div>
+        <button id="glossaryClose" class="icon-button" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="glossary-tools">
+        <input id="glossarySearch" class="glossary-search" type="search"
+               placeholder="Поиск: крейт, ownership, match…" aria-label="Поиск по словарю" autocomplete="off">
+        <span id="glossaryCount" class="muted"></span>
+      </div>
+      <div id="glossaryList" class="glossary-list"></div>
     </div>
   </div>
 

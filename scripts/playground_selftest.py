@@ -43,7 +43,7 @@ def run_on_playground(code: str) -> dict:
 
 
 def main() -> int:
-    modules, _manifest = build_all()
+    modules, _manifest, _glossary = build_all()
     lessons = [
         (module_id, lesson)
         for module_id, payload in modules.items()
