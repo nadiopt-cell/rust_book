@@ -1,0 +1,8 @@
+[package]
+name = "module_01_basics"
+description = "Модуль 1 учебника «Rust и RustGIS с нуля»: основы Rust на геопространственных примерах"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

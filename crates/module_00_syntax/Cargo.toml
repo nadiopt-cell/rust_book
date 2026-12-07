@@ -1,0 +1,8 @@
+[package]
+name = "module_00_syntax"
+description = "Модуль 0 учебника «Rust и RustGIS с нуля»: синтаксис Rust для начинающих"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный учебник «Rust и RustGIS с нуля»: Модуль 1 — основы Rust на геопространственных примерах.">
+  <title>Rust и RustGIS с нуля — Модуль 1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🦀</span>
+        <div class="brand-text">
+          <h1>Rust и RustGIS с нуля</h1>
+          <p id="moduleSubtitle">Интерактивный учебник по Rust</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="progress" title="Прогресс модуля">
+          <div class="progress-track" role="progressbar" aria-label="Прогресс модуля" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressBar">
+            <span id="progressFill" class="progress-fill"></span>
+          </div>
+          <span id="progressLabel" class="progress-label">0 / 5</span>
+        </div>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Сменить тему" title="Светлая или тёмная тема">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="pane pane-left">
+        <div class="nav-wrap">
+          <div id="moduleSwitch" class="module-switch" role="tablist" aria-label="Модули курса"></div>
+          <div class="nav-head">
+            <span>Уроки модуля</span>
+            <span id="navCount" class="muted">0 из 5</span>
+          </div>
+          <nav id="lessonNav" class="lesson-nav" aria-label="Уроки модуля"></nav>
+          <button id="resetProgress" class="link-button" type="button">Сбросить прогресс модуля</button>
+        </div>
+        <article id="theoryPane" class="theory-pane" aria-live="polite"></article>
+      </aside>
+
+      <section class="pane pane-right">
+        <div class="editor-block">
+          <div class="pane-head">
+            <span class="pane-title">Код</span>
+            <span id="editorLesson" class="pane-sub"></span>
+          </div>
+          <div id="editor" class="editor-host"></div>
+        </div>
+
+        <div class="toolbar">
+          <button id="runBtn" class="button primary" type="button" title="Ctrl+Enter">
+            <span class="run-icon" aria-hidden="true">▶</span> Запустить тесты
+            <span class="kbd-group"><kbd>Ctrl</kbd><kbd>Enter</kbd></span>
+          </button>
+          <button id="resetBtn" class="button" type="button">Сбросить код</button>
+          <button id="solutionBtn" class="button" type="button">
+            <span class="lock-mark" aria-hidden="true">🔒</span> Показать решение
+          </button>
+          <label class="endpoint">
+            <span class="muted">Где проверять:</span>
+            <select id="endpointSelect">
+              <option value="playground">Rust Playground (онлайн)</option>
+              <option value="local">Локальный сервер</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="console-block">
+          <div class="console-head">
+            <span id="consoleStatus" class="status idle"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Готово</span></span>
+            <span class="console-hint muted">Ctrl+Enter — запуск · скрытые тесты добавятся сами</span>
+          </div>
+          <div id="testList" class="test-list"></div>
+          <pre id="output" class="output" hidden></pre>
+          <div class="console-actions">
+            <button id="nextLessonBtn" class="button small" type="button" hidden>Следующий урок →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="solutionModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="solutionTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="solutionTitle">Эталонное решение</h2>
+          <p id="solutionSub" class="modal-sub muted"></p>
+        </div>
+        <button id="solutionClose" class="icon-button" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="solutionCode" class="solution-code"></pre>
+        <div id="solutionNote" class="markdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
