@@ -1330,10 +1330,23 @@ button.nav-head:hover {
 }
 
 .nav-chevron {
-  display: inline-block;
-  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-size: 1.15rem;
   line-height: 1;
-  transition: transform 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+button.nav-head:hover .nav-chevron,
+button.nav-head:focus-visible .nav-chevron {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 
 button.nav-head[aria-expanded="false"] .nav-chevron {
