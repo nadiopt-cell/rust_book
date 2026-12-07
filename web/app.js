@@ -5,6 +5,7 @@ const STORAGE = {
   theme: "rustgis.theme",
   endpoint: "rustgis.endpoint",
   navCollapsed: "rustgis.nav.collapsed",
+  split: "rustgis.split",
 };
 
 const completedKey = (moduleId) => `rustgis.completed.${moduleId}`;
@@ -828,7 +829,93 @@ async function resetProgress() {
 
 /* ── Уведомления и события ───────────────────────────────────────── */
 
+const SPLIT_MIN = 30;
+const SPLIT_MAX = 70;
+const SPLIT_DEFAULT = 45;
+
+function applySplit(value) {
+  const layout = $(".layout");
+  if (!layout) return SPLIT_DEFAULT;
+
+  const pct = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Number(value) || SPLIT_DEFAULT));
+  layout.style.setProperty("--split", String(pct));
+
+  const splitter = $("#splitter");
+  if (splitter) {
+    splitter.setAttribute("aria-valuenow", String(Math.round(pct)));
+    splitter.setAttribute("aria-valuetext", `${Math.round(pct)}%`);
+  }
+
+  return pct;
+}
+
+function initSplitter() {
+  const layout = $(".layout");
+  const splitter = $("#splitter");
+  if (!layout || !splitter) return;
+
+  const saved = Number(localStorage.getItem(STORAGE.split));
+  if (saved) applySplit(saved);
+
+  let dragging = false;
+
+  const setFromPointer = (clientX) => {
+    const rect = layout.getBoundingClientRect();
+    applySplit(((clientX - rect.left) / rect.width) * 100);
+  };
+
+  splitter.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    dragging = true;
+    splitter.setPointerCapture(event.pointerId);
+    splitter.focus({ preventScroll: true });
+    document.body.classList.add("resizing");
+    event.preventDefault();
+  });
+
+  splitter.addEventListener("pointermove", (event) => {
+    if (dragging) setFromPointer(event.clientX);
+  });
+
+  const finishDrag = (event) => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("resizing");
+    if (event && event.pointerId !== undefined) {
+      try {
+        splitter.releasePointerCapture(event.pointerId);
+      } catch {
+        /* указатель уже отпущен */
+      }
+    }
+    const value = layout.style.getPropertyValue("--split");
+    if (value) localStorage.setItem(STORAGE.split, value);
+  };
+
+  splitter.addEventListener("pointerup", finishDrag);
+  splitter.addEventListener("pointercancel", finishDrag);
+
+  splitter.addEventListener("dblclick", () => {
+    applySplit(SPLIT_DEFAULT);
+    localStorage.setItem(STORAGE.split, String(SPLIT_DEFAULT));
+    toast("Ширина панелей сброшена");
+  });
+
+  splitter.addEventListener("keydown", (event) => {
+    const current = Number(layout.style.getPropertyValue("--split")) || SPLIT_DEFAULT;
+    let next;
+    if (event.key === "ArrowLeft") next = current - 2;
+    else if (event.key === "ArrowRight") next = current + 2;
+    else if (event.key === "Home") next = SPLIT_MIN;
+    else if (event.key === "End") next = SPLIT_MAX;
+    else return;
+    event.preventDefault();
+    const value = applySplit(next);
+    localStorage.setItem(STORAGE.split, String(value));
+  });
+}
 function applyNavState() {
+
   const collapsed = localStorage.getItem(STORAGE.navCollapsed) === "1";
   const body = $("#navBody");
   const toggle = $("#navToggle");
@@ -947,6 +1034,7 @@ async function init() {
   $("#endpointSelect").value = state.endpoint;
   bindEvents();
   applyNavState();
+  initSplitter();
 
   try {
     state.manifest = await loadManifest();

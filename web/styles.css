@@ -209,10 +209,11 @@ a {
 /* ── Двухпанельный макет ────────────────────────────────────────── */
 
 .layout {
+  --split: 45;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(360px, 45fr) minmax(0, 55fr);
+  grid-template-columns: calc(var(--split) * 1% - 4px) 8px minmax(0, 1fr);
 }
 
 .pane {
@@ -1164,6 +1165,10 @@ kbd {
     min-height: 0;
   }
 
+  .splitter {
+    display: none;
+  }
+
   .pane-left {
     border-right: 0;
     border-bottom: 1px solid var(--border);
@@ -1337,4 +1342,46 @@ button.nav-head[aria-expanded="false"] .nav-chevron {
 
 .nav-body[hidden] {
   display: none;
+}
+/* ── Разделитель панелей ────────────────────────────────────────── */
+
+.splitter {
+  position: relative;
+  min-width: 8px;
+  background: var(--bg-pane);
+  border-left: 1px solid var(--border-soft);
+  border-right: 1px solid var(--border-soft);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+}
+
+.splitter::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--border);
+  transition: background 0.15s ease;
+}
+
+.splitter:hover::before,
+.splitter:focus-visible::before,
+body.resizing .splitter::before {
+  background: var(--accent);
+}
+
+.splitter:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+
+body.resizing,
+body.resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
 }
